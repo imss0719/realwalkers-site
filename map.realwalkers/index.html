@@ -715,6 +715,8 @@ const CONFIG={
   // 정상 상태에서는 Supabase가 1순위입니다.
   SHEET_API_URL:"https://script.google.com/macros/s/AKfycbxWJL4AsYNrwFROJIxTYmB4djVlRoOS8Ga_J5htg2tKCqn2_6BqMazo_s9-JNNtrp1ZTQ/exec",
 
+  // 구글시트 '웹에 게시' CSV — functions/m/[no].js 의 SHEET_CSV_URL 과 같은 값 (12/11 사진 보충용)
+  SHEET_PUB_CSV_URL:"https://docs.google.com/spreadsheets/d/e/2PACX-1vR-V_ZJtPtye1Or9bEkQpDOxyofS-x837-NyuaRDR948PvkRRc9-MivFlDWC7sjlGCyucPvRg_fs8tt/pub?gid=0&single=true&output=csv",
   DATA_CACHE_MS:60000,
   SUPABASE_PAGE_SIZE:1000
 };
@@ -868,6 +870,23 @@ async function fetchSupabaseListings(){
   // 사진 조회만 실패해도 매물 자체는 표시합니다.
  }
 
+ /*
+  * 2026-12-11 사진 복구: 12월 8일 이후 listing_images 가 0장이 되어 홈페이지 사진이 모두 빠짐.
+  * 구글시트 '웹에 게시' CSV(상세 페이지 /m/ 이 이미 쓰는 같은 주소)에는 사진1~5·블로그링크·폴더링크가 그대로 있으므로,
+  * Supabase 에 사진이 없는 매물만 매물번호로 찾아 채웁니다. 실패해도 매물은 지금처럼 그대로 보입니다.
+  */
+ let sheetExtra=new Map();
+ try{
+  const csvRes=await fetch(CONFIG.SHEET_PUB_CSV_URL,{cache:"default"});
+  if(csvRes.ok){
+   const rowsCsv=parseCSV((await csvRes.text()).replace(/\r/g,""));
+   const h=rowsCsv[0]||[],ix=n=>h.indexOf(n),iNo=ix("매물번호"),iBl=ix("블로그링크"),iFo=ix("폴더링크");
+   const iPh=["사진1","사진2","사진3","사진4","사진5"].map(ix).filter(i=>i>=0);
+   if(iNo>=0)rowsCsv.slice(1).forEach(r=>{const no=String(r[iNo]||"").trim();if(!no)return;
+    sheetExtra.set(no,{photos:iPh.map(i=>String(r[i]||"").trim()).filter(Boolean),blog:iBl>=0?String(r[iBl]||"").trim():"",folder:iFo>=0?String(r[iFo]||"").trim():""});});
+  }
+ }catch(e){console.warn("시트 사진 보충 실패(매물은 그대로 표시):",e)}
+
  const imageMap=new Map();
  imageRows.forEach(row=>{
   const listingId=String(row?.listing_id||"").trim();
@@ -878,7 +897,9 @@ async function fetchSupabaseListings(){
  });
 
  const parsed=rows.map((row,i)=>{
-  const photos=imageMap.get(String(row.id||""))||[];
+  const ex=sheetExtra.get(String(row.listing_no??"").trim())||{};
+  let photos=imageMap.get(String(row.id||""))||[];
+  if(!photos.length&&ex.photos&&ex.photos.length)photos=ex.photos;   // 12/11 사진 복구
   const obj={
    id:String(row.id||"").trim(),
    no:String(row.listing_no??"").trim(),
@@ -892,7 +913,8 @@ async function fetchSupabaseListings(){
    lng:parseFloat(row.longitude),
    photos:photos.map(u=>toImageUrl(u,1200)).filter(Boolean),
    photo:photos[0]?toImageUrl(photos[0],640):"",
-   blog:String(row.blog_url??"").trim(),
+   blog:String(row.blog_url??"").trim()||ex.blog||"",
+   folder:String(row.folder_url??"").trim()||ex.folder||"",
    createdAt:String(row.created_at??"").trim(),
    status:String(row.status??"").trim().toLowerCase(),
    exposure:row.exposure===true,
@@ -912,7 +934,7 @@ async function fetchSupabaseListings(){
 function saveListingsCache(items){
  try{
   sessionStorage.setItem(
-   "rw_listings_cache_v8",
+   "rw_listings_cache_v9",
    JSON.stringify({time:Date.now(),items})
   );
  }catch(e){}
@@ -920,7 +942,7 @@ function saveListingsCache(items){
 
 function readListingsCache(){
  try{
-  const cached=JSON.parse(sessionStorage.getItem("rw_listings_cache_v8")||"null");
+  const cached=JSON.parse(sessionStorage.getItem("rw_listings_cache_v9")||"null");
   if(cached && Array.isArray(cached.items)){
    return cached.items.map(normalizeListingObject).filter(Boolean);
   }
