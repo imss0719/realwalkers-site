@@ -9,12 +9,12 @@
 <meta id="seoOgTitle" property="og:title" content="리얼워커스 마포부동산 | 서울·마포 부동산 매물">
 <meta id="seoOgDescription" property="og:description" content="리얼워커스 마포부동산. 서울 마포·서대문·은평, 김포·고양 아파트·상가·건물·토지 매물과 부동산 상담.">
 <meta id="seoOgUrl" property="og:url" content="https://www.realwalkers.com/">
-<meta id="seoOgImage" property="og:image" content="https://www.realwalkers.com/favicon-512.png">
+<meta id="seoOgImage" property="og:image" content="https://www.realwalkers.com/og-home.png">
 <meta id="seoOgType" property="og:type" content="website">
 <meta id="seoTwitterCard" name="twitter:card" content="summary_large_image">
 <meta id="seoTwitterTitle" name="twitter:title" content="리얼워커스 마포부동산 | 서울·마포 부동산 매물">
 <meta id="seoTwitterDescription" name="twitter:description" content="리얼워커스 마포부동산. 서울 마포·서대문·은평, 김포·고양 아파트·상가·건물·토지 매물과 부동산 상담.">
-<meta id="seoTwitterImage" name="twitter:image" content="https://www.realwalkers.com/favicon-512.png">
+<meta id="seoTwitterImage" name="twitter:image" content="https://www.realwalkers.com/og-home.png">
 <link rel="preconnect" href="https://ggnpjqqjwkxptbvkvgpc.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="//ggnpjqqjwkxptbvkvgpc.supabase.co">
 <link rel="preconnect" href="https://drive.google.com" crossorigin>
@@ -1548,11 +1548,11 @@ function updateListingSeo(x){
  ensureSeoMeta("seoOgTitle",{content:title});
  ensureSeoMeta("seoOgDescription",{content:description});
  ensureSeoMeta("seoOgUrl",{content:url});
- ensureSeoMeta("seoOgImage",{content:x?.photo||`${site}/favicon-512.png`});
+ ensureSeoMeta("seoOgImage",{content:x?.photo||`${site}/og-home.png`});
  ensureSeoMeta("seoOgType",{content:"article"});
  ensureSeoMeta("seoTwitterTitle",{content:title});
  ensureSeoMeta("seoTwitterDescription",{content:description});
- ensureSeoMeta("seoTwitterImage",{content:x?.photo||`${site}/favicon-512.png`});
+ ensureSeoMeta("seoTwitterImage",{content:x?.photo||`${site}/og-home.png`});
  const desc=document.querySelector('meta[name="description"]');
  if(desc)desc.setAttribute("content",description);
 }
@@ -1566,11 +1566,11 @@ function resetHomeSeo(){
  ensureSeoMeta("seoOgTitle",{content:title});
  ensureSeoMeta("seoOgDescription",{content:description});
  ensureSeoMeta("seoOgUrl",{content:site+"/"});
- ensureSeoMeta("seoOgImage",{content:site+"/favicon-512.png"});
+ ensureSeoMeta("seoOgImage",{content:site+"/og-home.png"});
  ensureSeoMeta("seoOgType",{content:"website"});
  ensureSeoMeta("seoTwitterTitle",{content:title});
  ensureSeoMeta("seoTwitterDescription",{content:description});
- ensureSeoMeta("seoTwitterImage",{content:site+"/favicon-512.png"});
+ ensureSeoMeta("seoTwitterImage",{content:site+"/og-home.png"});
  const desc=document.querySelector('meta[name="description"]');
  if(desc)desc.setAttribute("content",description);
 }
